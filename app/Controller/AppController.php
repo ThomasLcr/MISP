@@ -8,6 +8,7 @@ App::uses('RequestRearrangeTool', 'Tools');
 App::uses('BlowfishConstantPasswordHasher', 'Controller/Component/Auth');
 App::uses('BetterCakeEventManager', 'Tools');
 App::uses('MispTheme', 'Lib/MispTheme');
+App::uses('OvermindPages', 'Tools');
 
 /**
  * Application Controller
@@ -45,7 +46,7 @@ class AppController extends Controller
      */
     const PRE_AUTH_FLOOD_WINDOW = 900;
 
-    private $__queryVersion = '241';
+    private $__queryVersion = '244';
     public $pyMispVersion = '2.5.34.2';
     public $phpmin = '8.1';
     public $phprec = '8.2';
@@ -524,9 +525,16 @@ class AppController extends Controller
             $hasNotifications = $this->User->hasNotifications($user);
             $this->set('hasNotifications', $hasNotifications);
 
-            // Onboarding marker, set at the user's first ever login.
-            // cleared by UsersController::onboardingSeen()
-            if ($this->Session->check('Overmind.onboarding_pending')) {
+            // One-shot: the first page that shows the tour retires the marker
+            // set at the user's first login, so no later page can show it again.
+            if (
+                $this->Session->check('Overmind.onboarding_pending') &&
+                $this->__showsOnboardingTour()
+            ) {
+                $this->Session->delete('Overmind.onboarding_pending');
+                $this->User->UserSetting->setSettingInternal(
+                    $user['id'], 'onboarding_pending', false
+                );
                 $this->set('onboardingAutostart', true);
             }
 
@@ -1692,6 +1700,23 @@ class AppController extends Controller
             $session['ini']['session.gc_maxlifetime'] = $value;
             Configure::write('Session', $session);
         }
+    }
+
+    /**
+     * Whether the Overmind layout starts the onboarding tour on the page
+     * being rendered. Mirrors the layout's own test.
+     *
+     * @return bool
+     */
+    private function __showsOnboardingTour()
+    {
+        if ($this->theme !== 'Overmind' || $this->layout !== 'default') {
+            return false;
+        }
+        $controller = $this->request->params['controller'];
+        $action = $this->request->params['action'];
+        return OvermindPages::isMigrated($controller, $action)
+            && !OvermindPages::isAuthPage($controller, $action);
     }
 
     private function _redirectToLogin()

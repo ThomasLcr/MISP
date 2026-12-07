@@ -1391,7 +1391,6 @@
                     }
                 }
             }
-            markSeen();
             // Whatever page the run was started from, it sets off from the
             // event index, so no section depends on where the user stood.
             if (currentPath() !== START_PAGE) {
@@ -1403,24 +1402,6 @@
         }).catch(function () {
             /* Catalogue unreachable — stay silent rather than break the page. */
         });
-    }
-
-    /**
-     * Retire the pending marker the first time a tour is shown to this user.
-     *
-     * Guarded on the flag the layout sets, so a user replaying the tour from
-     * the account menu does not POST on every replay. Fire-and-forget: failing
-     * to record it only means the tour is offered once more.
-     */
-    function markSeen() {
-        if (!window.mispOnboardingAutostart) {
-            return;
-        }
-        window.mispOnboardingAutostart = false;
-        fetch(base() + '/users/onboardingSeen', {
-            method: 'POST',
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        }).catch(function () { /* offered again next login, no worse */ });
     }
 
     function stop(userInitiated) {

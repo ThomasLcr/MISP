@@ -297,10 +297,6 @@ if (substr($currentAction, 0, 6) === 'admin_') {
         window.mispAutoLogout = true;
 <?php endif; ?>
 <?php if ($useBootstrap5 && !$isAuthPage && !empty($onboardingAutostart)): ?>
-        <?php // Set by AppController::beforeRender when the user has never been
-              // shown the tour. onboarding.js reads it on DOMContentLoaded,
-              // which has not fired yet at this point in the document, and
-              // clears the marker server-side once the tour is up. ?>
         window.mispOnboardingAutostart = true;
 <?php endif; ?>
 

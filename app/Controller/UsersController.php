@@ -45,8 +45,6 @@ class UsersController extends AppController
         }
         $this->Auth->allow($allowedActions);
 
-        $this->Security->unlockedActions[] = 'onboardingSeen';
-
         parent::beforeFilter();
         // request_API is reached only by requestAPIAccess() in misp.js, hand-built
         // AJAX with no rendered form behind it, so it cannot produce the field
@@ -1504,6 +1502,10 @@ class UsersController extends AppController
         );
         if (!empty($onboardingPending)) {
             $this->Session->write('Overmind.onboarding_pending', true);
+        } else {
+            // Logout keeps the session's other keys, so a flag left by the
+            // previous user of this browser would otherwise carry over.
+            $this->Session->delete('Overmind.onboarding_pending');
         }
 
         if (Configure::read('Security.alert_on_suspicious_logins')) {
@@ -2918,28 +2920,6 @@ class UsersController extends AppController
     public function checkIfLoggedIn()
     {
         return new CakeResponse(array('body'=> 'OK','status' => 200));
-    }
-
-    /**
-     * Clear the one-shot onboarding marker.
-     *
-     * Called by the tour the moment it is displayed rather than when it is
-     * finished: a user who skips it straight away has still been offered it,
-     * and should not be interrupted again on their next login.
-     */
-    public function onboardingSeen()
-    {
-        if (!$this->request->is('post')) {
-            throw new MethodNotAllowedException(__('Expecting POST request.'));
-        }
-        $this->User->UserSetting->setSettingInternal(
-            $this->Auth->user('id'), 'onboarding_pending', false
-        );
-        $this->Session->delete('Overmind.onboarding_pending');
-        return $this->RestResponse->saveSuccessResponse(
-            'Users', 'onboardingSeen', false, 'json',
-            __('Onboarding tour marked as seen.')
-        );
     }
 
     /**

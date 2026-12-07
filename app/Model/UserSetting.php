@@ -144,8 +144,8 @@ class UserSetting extends AppModel
             'validation' => 'validate_dashboard_theme',
         ],
         // One-shot marker for the Overmind onboarding tour. Set at a user's
-        // very first login and cleared the first time the tour is actually
-        // displayed, so a brand new account is walked through the interface
+        // very first login and cleared by the first page that starts the
+        // tour, so a brand new account is walked through the interface
         // exactly once. Internal: it is plumbing, not a user preference.
         'onboarding_pending' => [
             'internal' => true,
